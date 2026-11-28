@@ -2,8 +2,11 @@ import flet as ft
 import math
 import time
 import asyncio
+import json
+from pathlib import Path
 
 async def main(page: ft.Page):
+    save_path = Path(__file__).parent / "blebot_save.json"
     ages = ("BleBot-Baby", "BleBot-Teen", "BleBot-Adult")
     current_age = ages[0]
     sleeping = False
@@ -11,6 +14,7 @@ async def main(page: ft.Page):
 
     def restartprogram(event):
         default()
+        save_game()
         page.update()
 
     def default():
@@ -82,16 +86,19 @@ async def main(page: ft.Page):
     emotions_multiplier = 1
     page.window.min_width = 300
     page.window.max_width = 300
-    page.window.min_height = 650
-    page.window.max_height = 650
+    page.window.min_height = 700
+    page.window.max_height = 700
     page.window.maximized = False
     page.window.always_on_top = True
+    page.window.bgcolor = ft.Colors.BLACK_54
+    page.bgcolor = ft.Colors.BLACK_54
+    page.theme_mode = ft.ThemeMode.DARK
     page.horizontal_alignment = ft.CrossAxisAlignment.CENTER
 
     class bar:
         def __init__(self, name, value):
             self.label = name
-            self.bar = ft.ProgressBar(value=value, width=200)
+            self.bar = ft.ProgressBar(value=value, width=200, bar_height = 3, border_radius=6)
 
     hunger = bar("Hunger", 0.8)
     emotions = bar("Emotions", 0.8)
@@ -187,6 +194,45 @@ async def main(page: ft.Page):
             disable_pet()
             disable_sleep()
             current_blebot()
+
+    def save_game():
+        data = {
+            "hunger": hunger.bar.value,
+            "emotions": emotions.bar.value,
+            "energy": energy.bar.value,
+            "experience": experience.bar.value,
+            "health": health.bar.value,
+            "age": ages.index(current_age),
+            "dead": dead,
+            "sleeping": sleeping,
+        }
+        with open(save_path, "w") as f:
+            json.dump(data, f)
+    def load_game():
+        nonlocal current_age, dead, sleeping
+        try:
+            with open(save_path) as f:
+                data = json.load(f)
+        except (FileNotFoundError, json.JSONDecodeError):
+            return
+        hunger.bar.value = data.get("hunger", hunger.bar.value)
+        emotions.bar.value = data.get("emotions", emotions.bar.value)
+        energy.bar.value = data.get("energy", energy.bar.value)
+        experience.bar.value = data.get("experience", experience.bar.value)
+        health.bar.value = data.get("health", health.bar.value)
+        current_age = ages[data.get("age", 0)]
+        currentageText.value = current_age
+        dead = data.get("dead", False)
+        sleeping = data.get("sleeping", False)
+        if sleeping:
+            sleepbutton.content = "Stop Sleeping"
+            hunger_button.disabled = True
+            pet_button.disabled = True
+        if dead:
+            restartbutton.disabled = False
+            if_dead()
+        current_blebot()
+        highlight()
     def gain_exp():
         print("Gaining exp")
         if current_age != ages[2]:
@@ -240,6 +286,7 @@ async def main(page: ft.Page):
             fit=ft.BoxFit.CONTAIN,
             filter_quality=ft.FilterQuality.NONE
         )
+    load_game()
     page.add(
         currentageText,
         blebot,
@@ -287,4 +334,5 @@ async def main(page: ft.Page):
             energy.bar.value = max(energy.bar.value - 0.005, 0)
         if dead == True:
             restartbutton.disabled = False
+        save_game()
 ft.run(main, assets_dir="imgs")
