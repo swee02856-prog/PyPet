@@ -10,15 +10,29 @@ async def main(page: ft.Page):
     dead = False
 
     def restartprogram(event):
-        nonlocal dead
+        default()
+        page.update()
+
+    def default():
+        nonlocal dead, current_age, hunger_multiplier, emotions_multiplier, sleeping
+        current_age = ages[0]
         dead = False
         health.bar.value = 1
         enable_hunger()
         enable_pet()
         enable_sleep()
+        hunger.bar.value = 0.8
+        emotions.bar.value = 0.8
+        energy.bar.value = 1
         restartbutton.disabled = True
+        hunger_multiplier = 1
+        emotions_multiplier = 1
+        sleeping = False
+        sleepbutton.content = "Sleep"
+        currentageText.value = current_age
+        age_baby()
         current_blebot()
-        page.update()
+        highlight()
         
     def sleep(event):
         print("sleeping")
@@ -79,11 +93,11 @@ async def main(page: ft.Page):
             self.label = name
             self.bar = ft.ProgressBar(value=value, width=200)
 
-    hunger = bar("Hunger", 0.5)
-    emotions = bar("Emotions", 0.5)
-    energy = bar("Energy", 0.5)
+    hunger = bar("Hunger", 0.8)
+    emotions = bar("Emotions", 0.8)
+    energy = bar("Energy", 1)
     experience = bar("Experience", 0)
-    health = bar("BleBot Health", 0)
+    health = bar("BleBot Health", 1)
 
     async def bob():
         while True:
@@ -124,7 +138,7 @@ async def main(page: ft.Page):
         else:
             emotions.bar.color = ft.Colors.GREEN
 
-        if health.bar.value < 0.5 and health.bar.value > 0.3:
+        if health.bar.value < 0.7 and health.bar.value > 0.3:
             health.bar.color = ft.Colors.ORANGE
         elif health.bar.value <= 0.3:
             health.bar.color = ft.Colors.RED
@@ -165,6 +179,10 @@ async def main(page: ft.Page):
             dead = True
     def if_dead():
         if dead:
+            hunger.bar.value = 0
+            emotions.bar.value = 0
+            experience.bar.value = 0
+            energy.bar.value = 0
             disable_hunger()
             disable_pet()
             disable_sleep()
