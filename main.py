@@ -8,6 +8,18 @@ async def main(page: ft.Page):
     current_age = ages[0]
     sleeping = False
     dead = False
+
+    def restartprogram(event):
+        nonlocal dead
+        dead = False
+        health.bar.value = 1
+        enable_hunger()
+        enable_pet()
+        enable_sleep()
+        restartbutton.disabled = True
+        current_blebot()
+        page.update()
+        
     def sleep(event):
         print("sleeping")
         nonlocal sleeping
@@ -34,16 +46,21 @@ async def main(page: ft.Page):
         current_blebot()
         page.update()
     def current_blebot():
-        if sleeping:
-            blebot.src = "BleBotSleeping.png"
-        elif energy.bar.value <= 0.3:
-            blebot.src = "BleBotCrying.png"
-        elif hunger.bar.value <= 0.5 or emotions.bar.value <= 0.5:
-            blebot.src = "BleBotAngry.png"
-        else:
-            blebot.src = "BleBotFrame1.png"
+        if dead == False:
+            if sleeping:
+                blebot.src = "BleBotSleeping.png"
+            elif energy.bar.value <= 0.3:
+                blebot.src = "BleBotCrying.png"
+            elif hunger.bar.value <= 0.5 or emotions.bar.value <= 0.5:
+                blebot.src = "BleBotAngry.png"
+            else:
+                blebot.src = "BleBotFrame1.png"
+        elif dead:
+            blebot.src = "BleBotDeath.png"
     currentageText = ft.Text(current_age)
     sleepbutton = ft.Button("Sleep", on_click=sleep)
+    restartbutton = ft.Button("Restart", on_click=restartprogram)
+    restartbutton.disabled = True
     page.title = "BleBot"
     bob_height = 0.05
     bob_speed = 3
@@ -66,7 +83,7 @@ async def main(page: ft.Page):
     emotions = bar("Emotions", 0.5)
     energy = bar("Energy", 0.5)
     experience = bar("Experience", 0)
-    health = bar("BleBot Health", 1)
+    health = bar("BleBot Health", 0)
 
     async def bob():
         while True:
@@ -129,9 +146,29 @@ async def main(page: ft.Page):
         elif hunger.bar.value < 0.1 and emotions.bar.value < 0.1:
             health.bar.value = max(health.bar.value - 0.01, 0)
 
-    # def die():
-    #     if health.bar.value <= 0:
-    #         blebot.src = ""
+    def disable_hunger():
+        hunger_button.disabled = True
+    def disable_pet():
+        pet_button.disabled = True
+    def disable_sleep():
+        sleepbutton.disabled = True
+    def enable_hunger():
+        hunger_button.disabled = False
+    def enable_pet():
+        pet_button.disabled = False
+    def enable_sleep():
+        sleepbutton.disabled = False
+        
+    def die():
+        nonlocal dead
+        if health.bar.value <= 0:
+            dead = True
+    def if_dead():
+        if dead:
+            disable_hunger()
+            disable_pet()
+            disable_sleep()
+            current_blebot()
     def gain_exp():
         print("Gaining exp")
         if current_age != ages[2]:
@@ -178,7 +215,6 @@ async def main(page: ft.Page):
     def age_adult():
         blebot.width = 250
         blebot.height = 250
-
     blebot = ft.Image(
             src="BleBotFrame1.png",
             width=250, 
@@ -201,7 +237,8 @@ async def main(page: ft.Page):
         experience.bar,
         ft.Text(experience.label),
         health.bar,
-        ft.Text(health.label)
+        ft.Text(health.label),
+        restartbutton
         )
     if current_age == ages[0]:
         age_baby()
@@ -212,6 +249,8 @@ async def main(page: ft.Page):
     page.run_task(bob)
     while True:
         await asyncio.sleep(2)
+        if dead:
+            continue
         hunger.bar.value = max(hunger.bar.value - (0.02 * hunger_multiplier), 0)
         emotions.bar.value = max(emotions.bar.value - (0.01 * emotions_multiplier), 0)
         gain_exp()
@@ -222,8 +261,12 @@ async def main(page: ft.Page):
         healthbar()
         current_blebot()
         highlight()
+        die()
+        if_dead()
         if sleeping:
             energy.bar.value = min(energy.bar.value + 0.02, 1)
         else:
             energy.bar.value = max(energy.bar.value - 0.005, 0)
+        if dead == True:
+            restartbutton.disabled = False
 ft.run(main, assets_dir="imgs")
