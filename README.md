@@ -83,4 +83,4 @@ flet pack main.py --name BleBot --add-data "imgs:imgs"
 - Python
 - Flet
 
-** THIS PROGRAM WAS SUBMITTED TO THE HACKCLUB TERRA YSWS**
+**THIS PROGRAM WAS SUBMITTED TO THE HACKCLUB TERRA YSWS**
