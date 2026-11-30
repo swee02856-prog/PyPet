@@ -1,3 +1,6 @@
+<img width="64" height="64" alt="BleBotFrame1" src="https://github.com/user-attachments/assets/580fd18e-97c4-40e4-a6f7-0f42f1111a3b" />
+
+
 # 🤖️ PyPet, a simple Desktop Pet built in Flet
 
 A tamogatchi-like pet for your desktop, built with Python and Flet Library. Feed BleBot, pet him, put him to bed to sleep, and watch him evolve from a simple underling to an adult! Ignore him for too long and he won't make it.
