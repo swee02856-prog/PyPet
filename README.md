@@ -21,6 +21,9 @@ A tamogatchi-like pet for your desktop, built with Python and Flet Library. Feed
 
 - Auto Saving, Progress is saved to a JSON file, so Blebot is always where you left him when you reopen the app or closed the app
 
+<img width="295" height="678" alt="Screenshot_2026-11-28_18-29-22" src="https://github.com/user-attachments/assets/53d022da-572d-45c5-b9b6-87b02fd0e2f8" />
+
+
 # How it works
 
 Every 2 seconds, the game always checks BleBot's stats and changes them automatically
@@ -34,6 +37,8 @@ Every 2 seconds, the game always checks BleBot's stats and changes them automati
 - Health: Drops if Hunger and Emotion levels are nearly empty, refills once he is well and healthy
 
 When BleBot is sleeping, the Feed and Pet buttons are disabled and his Hunger & Emotions drain much slower. He wakes up Automatically once his energy is full or you can just wake him up yourself.
+
+<img width="64" height="64" alt="BleBotAngry" src="https://github.com/user-attachments/assets/fd5cb82c-281d-478c-881c-b6f5f1c22a72" />
 
 # Requirements
 
